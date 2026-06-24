@@ -1,0 +1,29 @@
+#!/bin/bash
+#SBATCH --job-name=llc_tophat_flux    # 你的工作名稱
+#SBATCH --account=arbic0  # 請改成你在 UMich Great Lakes 的專案帳號 (通常是你的教授或實驗室代號)
+#SBATCH --partition=standard          # 使用標準計算分區
+#SBATCH --nodes=1                     # 只需要 1 個節點
+#SBATCH --ntasks-per-node=1           # 1 個主任務
+#SBATCH --cpus-per-task=1            # 分配 4 核心（SciPy 矩陣運算會自動用多核心加速）
+#SBATCH --mem=128GB                    # 分配 32GB 記憶體（視你的 LLC 地圖大小調整，不夠再往上加）
+#SBATCH --time=8:00:00               # 預估執行時間上限（10小時，沒跑完會被強行終止，可自行調整）
+#SBATCH --mail-type=BEGIN,END,FAIL    # 工作開始、結束、失敗時發 Email 通知我
+#SBATCH --mail-user=jiaxc@umich.edu # 🌟 改成你的 UMich Email
+#SBATCH --output=flux_job_%j.log      # 把 Python 的 print 輸出通通寫進這個日誌檔
+
+module load python3.11-anaconda/2024.02
+source ~/.bashrc
+
+# 2. 激活你自己的 Python 虛擬環境（如果你有安裝專屬套件的話）
+conda activate pyenv
+
+# 3. 切換到你的代碼目錄
+cd $SLURM_SUBMIT_DIR
+
+# export QT_QPA_PLATFORM=offscreen
+# export OPENCV_FOR_THREADS_NUM=1
+
+# 4. 執行你的 Python 主程式
+echo "Starting LLC spatial flux calculation..."
+/home/jiaxc/.conda/envs/pyenv/bin/python sfs_energyflux_2d_spatial_tophat_scipyconv2_llc4320.py
+echo "Job finished smoothly!"
